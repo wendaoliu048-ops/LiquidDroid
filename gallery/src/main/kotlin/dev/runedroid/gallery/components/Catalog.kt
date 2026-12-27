@@ -54,7 +54,13 @@ private val diffusionTrack = GlassSliderTrackConfiguration(
     allowsTickValuesOnly = false,
 )
 
-private val appearanceItems = GlassAppearance.entries.map { it to it.name }
+private val appearanceItems = GlassAppearance.entries.map {
+    it to when (it) {
+        GlassAppearance.System -> "跟随系统"
+        GlassAppearance.Light -> "浅色"
+        GlassAppearance.Dark -> "深色"
+    }
+}
 
 private fun LazyListScope.settingsGroup(key: String, content: @Composable () -> Unit) {
     item(key) {
