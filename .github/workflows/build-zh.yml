@@ -19,7 +19,8 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL \
             /usr/local/lib/android/sdk/system-images /usr/local/lib/android/sdk/emulator \
-            /usr/local/lib/android/sdk/ndk/* /usr/local/lib/android/sdk/sources
+            /usr/local/lib/android/sdk/ndk/* /usr/local/lib/android/sdk/sources \
+            /usr/local/lib/android/sdk/platforms/android-3[0-6]* /usr/local/lib/android/sdk/build-tools/3[0-6]*
           sudo docker image prune -af || true
           df -h /
 
@@ -33,16 +34,21 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
         run: |
+          export ANDROID_HOME="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --list | grep -E "platforms;android-3[67]|build-tools;3[67]" | head -20
           sdkmanager "platforms;android-37.1" "build-tools;37.0.0" \
             "ndk;27.1.12297006" "cmake;3.22.1" | tail -5
-          ls "$ANDROID_HOME/ndk"
+          ls "$ANDROID_HOME/ndk" "$ANDROID_HOME/platforms"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
-          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
 
       - uses: dtolnay/rust-toolchain@master
         with:
